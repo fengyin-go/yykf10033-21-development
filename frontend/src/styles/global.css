@@ -84,3 +84,7 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .cross-name { display: block; font-size: 13px; font-weight: 600; }
 .cross-value { font-size: 20px; color: var(--brand); }
 .cross-desc { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+.notice-text { color: #067647; }
+
+.optional-mark { font-style: normal; color: var(--muted); font-size: 11px; }

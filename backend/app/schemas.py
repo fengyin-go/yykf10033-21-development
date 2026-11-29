@@ -29,3 +29,22 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ClaimPayload(BaseModel):
+    """回单认领入参：把一张未分摊回单绑定到一份候选合同。"""
+    receipt_id: int
+    contract_no: str
+    operator: str | None = None
+
+
+class ReceiptRegisterPayload(BaseModel):
+    """还款管理登记回单入参。"""
+    values: dict[str, Any] = Field(default_factory=dict)
+
+
+class ReceiptSearchResult(BaseModel):
+    amount: float
+    items: list[dict[str, Any]]
+    total: int
+    candidates: list[dict[str, Any]]

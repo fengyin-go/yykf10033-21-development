@@ -37,6 +37,9 @@
       <button class="btn ghost" data-testid="reset" type="button" @click="resetFilters">重置条件</button>
     </form>
 
+    <!-- 还款记录：回单金额检索与候选认领入口 -->
+    <ReceiptClaimPanel v-if="meta.key === 'repayment'" @claimed="onReceiptChanged" />
+
     <table class="data-table">
       <thead>
         <tr>
@@ -51,7 +54,7 @@
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
-              v-for="action in meta.actions"
+              v-for="action in availableActions(row)"
               :key="action"
               class="link"
               type="button"
@@ -74,8 +77,8 @@
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
         <label v-for="field in meta.fields" :key="field" class="create-field">
-          <span>{{ field }}</span>
-          <input v-model="createValues[field]" :data-testid="`create-${field}`" required />
+          <span>{{ field }}<em v-if="meta.optionalFields?.includes(field)" class="optional-mark">（选填）</em></span>
+          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="!meta.optionalFields?.includes(field)" />
         </label>
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
@@ -112,6 +115,7 @@
 
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
+      <span v-if="noticeMessage" class="notice-text" data-testid="receipt-notice">{{ noticeMessage }}</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
   </section>
@@ -129,6 +133,7 @@ import {
   loadOverview,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ReceiptClaimPanel from '@/views/ReceiptClaimPanel.vue'
 
 // 跨模块联动关系映射
 const CROSS_FLOW_MAP: Record<string, { label: string; targets: Array<{ key: string; name: string; desc: string }> }> = {
@@ -166,6 +171,7 @@ const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
+const noticeMessage = ref('')
 const filters = ref<Record<string, string>>({})
 const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
@@ -219,6 +225,24 @@ const crossFlowData = computed(() => {
 
 function resetFilters() {
   filters.value = {}
+  void reload()
+}
+
+/**
+ * 提前还款模块的"确认结清"只对带还款管理回单凭据的待办开放；
+ * 普通草稿走原"审批结清"流程，避免无凭据确认被后端拒绝。
+ */
+function availableActions(row: EntryRow): string[] {
+  if (props.moduleKey !== 'early_settle') return meta.actions
+  return meta.actions.filter((action) => {
+    if (action !== '确认结清') return true
+    return Boolean(row['回单编号']) && row.status !== '已结清'
+  })
+}
+
+function onReceiptChanged(message: string) {
+  noticeMessage.value = message
+  errorMessage.value = ''
   void reload()
 }
 

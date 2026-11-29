@@ -1,6 +1,12 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+  ReceiptSearchResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -59,3 +65,35 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+/** 还款管理：按回单金额检索未分摊回单及当前欠款匹配的候选合同。 */
+export async function searchReceipts(amount: string): Promise<ReceiptSearchResult> {
+  const query = new URLSearchParams({ amount }).toString()
+  const response = await request(`/api/repayment/receipts?${query}`)
+  if (!response.ok) throw new Error('回单检索失败')
+  return await response.json()
+}
+
+/** 还款管理：把一笔未分摊回单认领给候选合同，生成带凭据的提前结清待办。 */
+export async function claimReceipt(
+  receiptId: number,
+  contractNo: string,
+  operator: string,
+): Promise<ActionResult> {
+  const response = await request('/api/repayment/receipts/claim', {
+    method: 'POST',
+    body: JSON.stringify({ receipt_id: receiptId, contract_no: contractNo, operator }),
+  })
+  return await response.json()
+}
+
+/** 还款管理：登记一笔到账回单，未认领前不会自动结清任何合同。 */
+export async function registerReceipt(values: Record<string, string>): Promise<ActionResult> {
+  const response = await request('/api/repayment/receipts', {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+export type { EntryRow }

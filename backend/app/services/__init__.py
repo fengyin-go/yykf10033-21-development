@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from app.services.base import BaseModuleService
 from app.services.application import ApplicationService
+from app.services.bank_receipt import BankReceiptService
 from app.services.risk_assess import RiskAssessService
 from app.services.approval import ApprovalService
 from app.services.contract import ContractService
@@ -25,6 +26,7 @@ from app.services.internal_audit import InternalAuditService
 
 SERVICES: dict[str, BaseModuleService] = {
     "application": ApplicationService(),
+    "bank_receipt": BankReceiptService(),
     "risk_assess": RiskAssessService(),
     "approval": ApprovalService(),
     "contract": ContractService(),
